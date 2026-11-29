@@ -1,6 +1,9 @@
 ### General
 ###############################################################################
 
+# Ignore the lost+found folder, no matter where it is:
+**/lost+found
+
 # Do not backup vim plugins, most are submodules anyways:
 **/pack/plugins
 
