@@ -24,6 +24,9 @@
 # Nor the cache:
 **/dietpi_userdata/jellyfin/cache
 
+# Nor trickplay data:
+**/dietpi_userdata/jellyfin/data/trickplay
+
 
 
 ### Pi-Hole
