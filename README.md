@@ -560,12 +560,12 @@ group-writable:
  - `sudo usermod -aG media jellyfin`  
 
 Now pick a media folder, for instance we'll use
-`/mnt/dietpi_userdata/jellyfin_media`, and set the right group, permissions
+`/mnt/dietpi_userdata/jellyfin_libraries`, and set the right group, permissions
 and acl for future files:  
- - `chgrp -R media /mnt/dietpi_userdata/jellyfin_media`  
- - `find /mnt/dietpi_userdata/jellyfin_media -type d -exec chmod g+s {} +`  
- - `setfacl -R -m g:media:rwX /mnt/dietpi_userdata/jellyfin_media`  
- - `setfacl -R -d -m g:media:rwX /mnt/dietpi_userdata/jellyfin_media`  
+ - `chgrp -R media /mnt/dietpi_userdata/jellyfin_libraries`  
+ - `find /mnt/dietpi_userdata/jellyfin_libraries -type d -exec chmod g+s {} +`  
+ - `setfacl -R -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
+ - `setfacl -R -d -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
 Afterwards, new files placed in there will have the right flags.  
 Provided they haven't been copied them preserving previous attributes.  
 

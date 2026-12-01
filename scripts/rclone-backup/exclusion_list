@@ -19,7 +19,7 @@
 ###############################################################################
 
 # Let's not backup the media folder:
-**/dietpi_userdata/jellyfin_media
+**/dietpi_userdata/jellyfin_libraries
 
 # Nor the metadata folder:
 **/dietpi_userdata/jellyfin/metadata
