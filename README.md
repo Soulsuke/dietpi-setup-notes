@@ -98,7 +98,7 @@ echo "
 
 # Disable the PWR LED.
 dtparam=pwr_led_trigger=none
-dtparam=pwr_led_activelow=off/boot
+dtparam=pwr_led_activelow=off
 " | sudo tee -a /boot/firmware/config.txt
 ```
 
@@ -107,7 +107,7 @@ dtparam=pwr_led_activelow=off/boot
 ### ssh
 
 First off let's take care of the dietpi's user:  
- - add add ssh authorized keys to the dietpi user:  
+ - add ssh authorized keys to the dietpi user:  
     - `mkdir /home/dietpi/.ssh`  
     - `echo "YOURKEY" > /home/dietpi/.ssh/authorized_keys`  
  - generate ssh key for the dietpi user:  
@@ -160,11 +160,14 @@ Enable what you may need:
  - ssh from anywhere:  
     -`sudo ufw allow "dietpi ssh"`  
  - http/https from anywhere:  
-    - `sudo ufw allow dietpi nginx"`  
+    - `sudo ufw allow "dietpi nginx"`  
  - pi-hole dns from local network only:  
     - `sudo ufw allow from 192.168.1.0/24 to any app "dietpi pi-hole dns"`  
  - pi-hole dhcp has to be from anywhere:
     - `sudo ufw allow from any to any app "dietpi pi-hole dhcp"`  
+
+Finally, enable ufw via `sudo ufw enable`.  
+**NOTE**: doing so will kill anything that's not enabled, ssh included.  
 
 
 
@@ -186,7 +189,7 @@ need.
 
 You may wonder why we're bothering with nginx.  
 Well, no matter if you're just gonna install pi-hole, it's better to configure
-it all now so it'll be server under a specific location, so it won't be a pain
+it all now so it'll be served under a specific location, so it won't be a pain
 to change it later on.  
 
 Refer to the `nginx` folder, as it contains both samples on how to configure
@@ -203,6 +206,15 @@ events
 {
   worker_connections 1024;
 }
+```
+
+Also create a dummy certificate for default-444:
+```sh
+sudo mkdir -p /etc/nginx/certs/default-444
+sudo openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 \
+  -nodes -days 99999 -subj "/CN=invalid" \
+  -keyout /etc/nginx/certs/default-444/default-444.key \
+  -out /etc/nginx/certs/default-444/default-444.crt
 ```
 
 **NOTE**: as with ssh, if you want nginx to be accessible from the outside
@@ -268,14 +280,14 @@ bantime = 1d
 
 #### Self signed certificate
 
-Now... Generating self signed certificates is not easy not fast.  
+Now... Generating self signed certificates is not easy nor fast.  
 I advise you to look to an in-depth guide.  
 
 
 
 #### certbot
 
-Cerbot is definitely needed if we want to expose a website to the rest of the
+Certbot is definitely needed if we want to expose a website to the rest of the
 world.  
 You can skip this section otherwise.  
 
@@ -290,34 +302,8 @@ Create a certificate for your domain:
  - `sudo certbot certonly --cert-name "your-cert-name" -d domain.foo.org -v`  
  - I advise to pick the "go through nginx" option  
 
-At this point... I'm aware there are default systemd services and timers to
-renew the certificates, but PTSD forces me to make my own:  
-```sh
-echo 'certbot-renew.service
-[Unit]
-Description=Renew letsencrypt certificates
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-ExecStart=/usr/bin/certbot renew --force-renewal --preferred-chain "ISRG Root X1" --post-hook "systemctl restart nginx"
-' | sudo tee /etc/systemd/system/certbot-renew.service
-
-echo '[Unit]
-Description=Renew letsencrypt certificates
-
-[Timer]
-OnCalendar=Mon *-*-* 00:04:00
-Persistent=true
-
-[Install]
-WantedBy=timers.target
-' | sudo tee /etc/systemd/system/certbot-renew.timer
-```
-
 Now all that's left to do is to enable the timer:  
- - `sudo systemctl daemon-reload`  
- - `sudo systemctl enable --now certbot-renew.timer`  
+ - `sudo systemctl enable --now certbot.timer`  
 
 
 
@@ -334,13 +320,13 @@ To see if it all works, run:
  - `ddclient -daemon=0 -debug -verbose -noquiet`  
 
 Enable the systemd service to make it work:  
- - `systemctl enable --now ddclient.service`  
+ - `sudo systemctl enable --now ddclient.service`  
 
 
 
 ### Pi-Hole
 
-We're gonna serve pihole under nginx's /pihole location. You can refer to
+We're gonna serve pihole under nginx's /pi-hole location. You can refer to
 `nginx/sites-available/private.conf`.  
 
 The installation process is a little convoluted, as we need to free up port 80
@@ -350,7 +336,7 @@ subroute we'll serve it under:
  - `sudo systemctl stop nginx`  
  - `sudo dietpi-software install 93`  
  - `sudo pihole-FTL --config webserver.port "9017"`  
- - `sudo pihole-FTL --config webserver.paths.prefix "/pihole"`  
+ - `sudo pihole-FTL --config webserver.paths.prefix "/pi-hole"`  
  - `sudo pihole setpassword`  
  - `sudo systemctl start nginx`  
 
@@ -358,14 +344,14 @@ subroute we'll serve it under:
 
 To use PiHole's dhcp server, be sure to:  
  - configure PiHole's dhcp via webui, as it's quite easier:
-   https://192.168.XXX.XXX/pihole/admin/settings/dhcp  
+   https://DIETPI_DOMAIN/pi-hole/admin/settings/dhcp  
  - disable your router's own dhcp server  
 
 #### Manage blocklists
 
 You should probably take a look at https://hagezi-mirror.dnsbunker.org and add
 at least the pro blocklist.  
-The management page is at https://192.168.XXX.XXX/pihole/admin/groups/lists .  
+The management page is at https://DIETPI_DOMAIN/pi-hole/admin/groups/lists .  
 
 
 
@@ -394,7 +380,7 @@ Now, what you need to do is:
 - edit `/mnt/dietpi_userdata/vaultwarden/config.json`:  
    - set `"domain": "https://your.dns/vaultwarden",`  
    - set `"sso_callback_path": "https://your.dns/vaultwarden/identity/connect/oidc-signin",`  
-   - set `"admin_token": "'the token you generated before",`  
+   - set `"admin_token": "the token you generated before",`  
 
 We can now finally restart vaultwarden:  
  - `sudo systemctl enable --now vaultwarden`  
@@ -403,7 +389,7 @@ We can now finally restart vaultwarden:
 
 ### Ruby on rails application
 
-Why not? This is mostyl a reminder for myself :p  
+Why not? This is mostly a reminder for myself :p  
 
 
 
@@ -543,9 +529,9 @@ After that access is done via nginx, no other config needed.
 
 This is quite important as hardware transcoding doesn't sit well with some
 Pis.  
-Open Jellyfin's dashboard as an admin, the navigate to users, then edit one and
-be sure to uncheck:  
- - allow Allow audio playback that requires transcoding  
+Open Jellyfin's dashboard as an admin, then navigate to users, then edit one
+and be sure to uncheck:  
+ - Allow audio playback that requires transcoding  
  - Allow video playback that requires transcoding  
 
 
@@ -562,12 +548,12 @@ group-writable:
 Now pick a media folder, for instance we'll use
 `/mnt/dietpi_userdata/jellyfin_libraries`, and set the right group, permissions
 and acl for future files:  
- - `chgrp -R media /mnt/dietpi_userdata/jellyfin_libraries`  
- - `find /mnt/dietpi_userdata/jellyfin_libraries -type d -exec chmod g+s {} +`  
- - `setfacl -R -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
- - `setfacl -R -d -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
+ - `sudo chgrp -R media /mnt/dietpi_userdata/jellyfin_libraries`  
+ - `sudo find /mnt/dietpi_userdata/jellyfin_libraries -type d -exec chmod g+s {} +`  
+ - `sudo setfacl -R -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
+ - `sudo setfacl -R -d -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
 Afterwards, new files placed in there will have the right flags.  
-Provided they haven't been copied them preserving previous attributes.  
+Provided they haven't been copied there preserving previous attributes.  
 
 
 
@@ -576,7 +562,7 @@ Provided they haven't been copied them preserving previous attributes.
 Yes, it's also mandatory to perform local backups... But you may never know
 when you'll forget and when you'll need a backup of the previous day.  
 
-In general I'm agains tcloud backups, but given `rclone`'s ability to encrypt
+In general I'm against cloud backups, but given `rclone`'s ability to encrypt
 data before sending it I decided to give it a try.  
 
 
@@ -624,5 +610,5 @@ automate it:
  - be sure to edit the service's `ExecStart=` to match the right script path
    and flags  
  - `sudo systemctl daemon-reload`  
- - `sudo enable --now rclone-backup.timer`  
+ - `sudo systemctl enable --now rclone-backup.timer`  
 
