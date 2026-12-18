@@ -33,6 +33,7 @@ Table of contents:
     - [Jellyfin](#jellyfin)
         - [Disable transcoding](#disable-transcoding)
         - [Configure media library ACL](#configure-media-library-acl)
+    - [Immich](#immich)
 - [For the daring: cloud backups](#for-the-daring-cloud-backups)
     - [Configure rclone](#configure-rclone)
     - [The backup itself](#the-backup-itself)
@@ -554,6 +555,18 @@ and acl for future files:
  - `sudo setfacl -R -d -m g:media:rwX /mnt/dietpi_userdata/jellyfin_libraries`  
 Afterwards, new files placed in there will have the right flags.  
 Provided they haven't been copied there preserving previous attributes.  
+
+
+
+### Immich
+
+We want to install just the main software, not the ML server:  
+ - `sudo dietpi-software install 215`  
+
+Its default port is 2283 and we can work with that.  
+
+The one real limitation is it has to live in its own subdomain not to cause
+any issues, so refer to `nginx/sites-available/immich.conf` .
 
 
 

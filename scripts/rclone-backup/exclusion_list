@@ -15,6 +15,14 @@
 
 
 
+### Immich
+###############################################################################
+
+# We're already avoiding the cloud, so:
+/mnt/dietpi_userdata/immich
+
+
+
 ### Jellyfin
 ###############################################################################
 
@@ -37,6 +45,14 @@
 
 # Let's ignore the whole folder, as we'll use teleporter for its backup:
 /etc/pihole
+
+
+
+### Postgresql
+###############################################################################
+
+# Avoid it all by default:
+/mnt/dietpi_userdata/postgresql
 
 
 
