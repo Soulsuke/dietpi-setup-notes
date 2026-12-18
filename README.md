@@ -566,7 +566,14 @@ We want to install just the main software, not the ML server:
 Its default port is 2283 and we can work with that.  
 
 The one real limitation is it has to live in its own subdomain not to cause
-any issues, so refer to `nginx/sites-available/immich.conf` .
+any issues, so refer to `nginx/sites-available/immich.conf`.  
+
+Let's also limit the cpu usage so it won't fry the PI:  
+ - `sudo systemctl set-property immich.service CPUQuota=200%`  
+
+Also be sure to disable video transcoding in `Admin` -> 
+`Video Transcoding Settings` -> `Transcode Policy` ->
+`Don't transcode any videos`.  
 
 
 
