@@ -8,18 +8,29 @@
 **/pack/plugins
 
 # And it's better to also exclude the downloads folder:
-**/dietpi_userdata/Downloads
+/dietpi_userdata/Downloads
 
 # And docker data:
-**/dietpi_userdata/docker-data
+/dietpi_userdata/docker-data
+
+# Possiuble heavy JS stuff:
+**/node_modules
+**/pnpm
+**/.npm
+
+# Ignore user cache:
+**/.cache
 
 
 
 ### Immich
 ###############################################################################
 
-# We're already avoiding the cloud, so:
-/mnt/dietpi_userdata/immich
+# Avoid the compiled package:
+/opt/immich
+
+# Backups should be performed in a different way:
+/dietpi_userdata/immich
 
 
 
@@ -27,16 +38,16 @@
 ###############################################################################
 
 # Let's not backup the media folder:
-**/dietpi_userdata/jellyfin_libraries
+/dietpi_userdata/jellyfin_libraries
 
 # Nor the metadata folder:
-**/dietpi_userdata/jellyfin/metadata
+/dietpi_userdata/jellyfin/metadata
 
 # Nor the cache:
-**/dietpi_userdata/jellyfin/cache
+/dietpi_userdata/jellyfin/cache
 
 # Nor trickplay data:
-**/dietpi_userdata/jellyfin/data/trickplay
+/dietpi_userdata/jellyfin/data/trickplay
 
 
 
@@ -52,7 +63,7 @@
 ###############################################################################
 
 # Avoid it all by default:
-/mnt/dietpi_userdata/postgresql
+/dietpi_userdata/postgresql
 
 
 
