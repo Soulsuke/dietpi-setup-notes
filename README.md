@@ -150,6 +150,11 @@ title = dietpi pi-hole dhcp
 description = pihole dhcp (67)
 ports = 67/udp
 
+[dietpi pi-hole ntp]
+title = dietpi pi-hole ntp
+description = pihole ntp (123)
+ports = 123/udp
+
 [dietpi ssh]
 title = dietpi ssh
 description = ssh
@@ -159,13 +164,15 @@ ports = 22/tcp
 
 Enable what you may need:  
  - ssh from anywhere:  
-    -`sudo ufw allow "dietpi ssh"`  
+    - `sudo ufw allow "dietpi ssh"`  
  - http/https from anywhere:  
     - `sudo ufw allow "dietpi nginx"`  
  - pi-hole dns from local network only:  
     - `sudo ufw allow from 192.168.1.0/24 to any app "dietpi pi-hole dns"`  
  - pi-hole dhcp has to be from anywhere:
     - `sudo ufw allow from any to any app "dietpi pi-hole dhcp"`  
+ - if you want to enable it, pi-hole ntp should be local network only:  
+    - `sudo ufw allow from 192.168.1.0/24 to any app "dietpi pi-hole ntp"`
 
 Finally, enable ufw via `sudo ufw enable`.  
 **NOTE**: doing so will kill anything that's not enabled, ssh included.  
